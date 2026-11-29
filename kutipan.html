@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pengalaman Dulu, Sukses Kemudian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg1:#fdf6ec;--bg2:#f3dfc4;--fg:#2a1f14;--accent:#c2410c;--muted:#7a6650;--star:194,65,12;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0b1026;--bg2:#1a1240;--fg:#f4efe6;--accent:#fbbf24;--muted:#a79fc4;--star:251,191,36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#0b1026;--bg2:#1a1240;--fg:#f4efe6;--accent:#fbbf24;--muted:#a79fc4;--star:251,191,36;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 20%,var(--bg2),var(--bg1) 70%);color:var(--fg);font-family:'Inter',system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;max-width:860px;margin:0 auto}
+.mark{font-family:'Playfair Display',Georgia,serif;font-size:clamp(64px,14vw,120px);line-height:.6;color:var(--accent);opacity:0;animation:pop 1s .2s forwards}
+.line{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(22px,5.2vw,44px);line-height:1.4;margin:.15em 0}
+.line.big{font-style:normal;font-weight:600;color:var(--accent)}
+.w{display:inline-block;opacity:0;transform:translateY(24px) scale(.95);filter:blur(8px);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.sig{margin-top:28px;font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);opacity:0;animation:pop 1s forwards}
+.bar{width:0;height:2px;background:var(--accent);margin:22px auto 0;animation:grow 1.2s forwards}
+button{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:2;background:transparent;color:var(--fg);border:1px solid var(--muted);padding:10px 22px;border-radius:999px;font:500 14px 'Inter',system-ui,sans-serif;cursor:pointer;opacity:0;animation:pop .8s 1s forwards}
+button:hover{border-color:var(--accent);color:var(--accent)}
+.tag{margin-top:18px;font-weight:500;font-size:clamp(16px,4vw,22px);color:var(--accent);opacity:0;animation:pop 1s forwards,glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 0 transparent}to{text-shadow:0 0 14px var(--accent)}}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+@keyframes pop{to{opacity:1}}
+@keyframes grow{to{width:min(220px,50%)}}
+@media (prefers-reduced-motion:reduce){.w,.mark,.sig,button{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main id="stage" aria-live="polite"></main>
+<button id="again" type="button">↻ Putar ulang</button>
+<script>
+var LINES=[
+ {t:"Lebih baik patah hati di jalan cinta,",c:""},
+ {t:"daripada tertinggal di jalan pengalaman.",c:""},
+ {t:"Sebab sukses bukan kisah tentang asmara,",c:""},
+ {t:"melainkan tentang proses yang menempa.",c:""},
+ {t:"Setiap pengalaman adalah anak tangga menuju puncak.",c:"big"}
+];
+var stage=document.getElementById('stage');
+function play(){
+ stage.innerHTML='<div class="mark">“</div>';
+ var d=.6;
+ LINES.forEach(function(l){
+  var p=document.createElement('p');p.className='line '+l.c;
+  l.t.split(' ').forEach(function(w){
+   var s=document.createElement('span');s.className='w';s.textContent=w;
+   s.style.animationDelay=(d+=.16)+'s';p.appendChild(s);p.appendChild(document.createTextNode(' '));
+  });
+  d+=.35;stage.appendChild(p);
+ });
+ var b=document.createElement('div');b.className='bar';b.style.animationDelay=(d+.2)+'s';stage.appendChild(b);
+ var g=document.createElement('div');g.className='sig';g.textContent='Pengalaman · Proses · Sukses';g.style.animationDelay=(d+.8)+'s';stage.appendChild(g);
+ var h=document.createElement('div');h.className='tag';h.textContent='#MirzaSiGilaKerja';h.style.animationDelay=(d+1.4)+'s,'+(d+2.4)+'s';stage.appendChild(h);
+}
+document.getElementById('again').onclick=play;
+play();
+
+var cv=document.getElementById('c'),x=cv.getContext('2d'),S=[],W,H;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;S=[];for(var i=0;i<90;i++)S.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,v:Math.random()*.3+.05,p:Math.random()*6})}
+addEventListener('resize',size);size();
+function col(){return getComputedStyle(document.documentElement).getPropertyValue('--star').trim()||'251,191,36'}
+var C=col();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',function(){C=col()});
+(function loop(t){
+ x.clearRect(0,0,W,H);
+ S.forEach(function(s){
+  s.y-=s.v;if(s.y<-5){s.y=H+5;s.x=Math.random()*W}
+  x.fillStyle='rgba('+C+','+(.25+.5*Math.abs(Math.sin(t/1200+s.p)))+')';
+  x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill();
+ });
+ requestAnimationFrame(loop);
+})(0);
+</script>
+</body>
+</html>
